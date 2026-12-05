@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Stores a learner's French learning progress, XP, daily streak, daily challenges progress, completed lessons/stories, and mastered or favorite vocabulary IDs.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Google user UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Consecutive active learning days."
+        },
+        "dailyXp": {
+          "type": "integer",
+          "description": "XP earned on lastPracticeDate."
+        },
+        "dailyGoalXp": {
+          "type": "integer",
+          "description": "User's chosen daily XP target."
+        },
+        "dailyWordsReviewed": {
+          "type": "integer",
+          "description": "Words reviewed on lastPracticeDate."
+        },
+        "dailyLessonsDone": {
+          "type": "integer",
+          "description": "Short lessons or stories completed on lastPracticeDate."
+        },
+        "dailyGamesPlayed": {
+          "type": "integer",
+          "description": "Interactive vocabulary games or quizzes completed on lastPracticeDate."
+        },
+        "claimedDailyChallenges": {
+          "type": "array",
+          "description": "List of claimed daily challenge keys (YYYY-MM-DD:challengeId)."
+        },
+        "completedStories": {
+          "type": "array",
+          "description": "List of completed French story IDs."
+        },
+        "lastPracticeDate": {
+          "type": "string",
+          "description": "ISO local date string (YYYY-MM-DD) of last practice."
+        },
+        "completedLessons": {
+          "type": "array",
+          "description": "List of completed lesson unit IDs (max 50)."
+        },
+        "masteredWords": {
+          "type": "array",
+          "description": "List of mastered curriculum word IDs (max 500)."
+        },
+        "favoriteWords": {
+          "type": "array",
+          "description": "List of bookmarked curriculum word IDs (max 500)."
+        },
+        "quizzesCompleted": {
+          "type": "integer",
+          "description": "Total number of quizzes and games completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "xp",
+        "streakDays",
+        "dailyXp",
+        "dailyGoalXp",
+        "lastPracticeDate",
+        "completedLessons",
+        "masteredWords",
+        "favoriteWords",
+        "quizzesCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomWord": {
+      "title": "CustomWord",
+      "description": "A custom French phrase or vocabulary note added by the learner to their personal notebook.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Google user UID."
+        },
+        "french": {
+          "type": "string",
+          "description": "French word or phrase."
+        },
+        "arabic": {
+          "type": "string",
+          "description": "Arabic translation."
+        },
+        "phonetic": {
+          "type": "string",
+          "description": "Optional pronunciation hint."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional personal usage note."
+        },
+        "mastered": {
+          "type": "boolean",
+          "description": "Whether the learner marked this word as mastered."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "french",
+        "arabic",
+        "mastered",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Per-user French learning progress document."
+    },
+    "/users/{userId}/customWords/{wordId}": {
+      "schema": {
+        "$ref": "#/entities/CustomWord"
+      },
+      "description": "Per-user custom French vocabulary notebook subcollection."
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">بونجور</string>
+    <string name="nav_home">المسار</string>
+    <string name="nav_play">الألعاب</string>
+    <string name="nav_library">القصص</string>
+    <string name="nav_notebook">دفتري</string>
+    <string name="nav_profile">حسابي</string>
+    <string name="sign_in_google">تسجيل الدخول عبر Google</string>
+    <string name="continue_as_guest">الدخول كضيف (تجربة ليوم واحد فقط)</string>
+    <string name="resume_as_guest">متابعة التجربة كضيف</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="error_generic">حدث خطأ غير متوقع، يرجى المحاولة لاحقاً.</string>
+</resources>

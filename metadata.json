@@ -1,0 +1,6 @@
+{
+  "name": "بونجور",
+  "description": "تطبيق ممتع وتفاعلي لتعليم اللغة الفرنسية للمتحدثين بالعربية مع دروس مصنفة، بطاقات تعليمية، اختبارات مسلية، ونطق صوتي مباشر.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

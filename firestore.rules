@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list &&
+             val.size() <= maxItems &&
+             (val.size() == 0 || (val[0] is string && val[0].size() <= 64));
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.dailyXp is int && data.dailyXp >= 0 && data.dailyXp <= 100000 &&
+             data.dailyGoalXp is int && data.dailyGoalXp >= 10 && data.dailyGoalXp <= 1000 &&
+             (!('dailyWordsReviewed' in data) || (data.dailyWordsReviewed is int && data.dailyWordsReviewed >= 0 && data.dailyWordsReviewed <= 10000)) &&
+             (!('dailyLessonsDone' in data) || (data.dailyLessonsDone is int && data.dailyLessonsDone >= 0 && data.dailyLessonsDone <= 10000)) &&
+             (!('dailyGamesPlayed' in data) || (data.dailyGamesPlayed is int && data.dailyGamesPlayed >= 0 && data.dailyGamesPlayed <= 10000)) &&
+             (!('claimedDailyChallenges' in data) || isValidStringList(data.claimedDailyChallenges, 50)) &&
+             (!('completedStories' in data) || isValidStringList(data.completedStories, 50)) &&
+             data.lastPracticeDate is string && data.lastPracticeDate.size() <= 20 &&
+             isValidStringList(data.completedLessons, 50) &&
+             isValidStringList(data.masteredWords, 500) &&
+             isValidStringList(data.favoriteWords, 500) &&
+             data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomWord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.french is string && data.french.size() >= 1 && data.french.size() <= 120 &&
+             data.arabic is string && data.arabic.size() >= 1 && data.arabic.size() <= 120 &&
+             (!('phonetic' in data) || (data.phonetic is string && data.phonetic.size() <= 120)) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 250)) &&
+             data.mastered is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'xp', 'streakDays', 'dailyXp',
+                         'dailyGoalXp', 'lastPracticeDate', 'completedLessons',
+                         'masteredWords', 'favoriteWords', 'quizzesCompleted',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'xp', 'streakDays', 'dailyXp',
+                         'dailyGoalXp', 'dailyWordsReviewed', 'dailyLessonsDone',
+                         'dailyGamesPlayed', 'claimedDailyChallenges', 'completedStories',
+                         'lastPracticeDate', 'completedLessons',
+                         'masteredWords', 'favoriteWords', 'quizzesCompleted',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProgress(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProgress(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'xp', 'streakDays', 'dailyXp', 'dailyGoalXp',
+                         'dailyWordsReviewed', 'dailyLessonsDone', 'dailyGamesPlayed',
+                         'claimedDailyChallenges', 'completedStories',
+                         'lastPracticeDate', 'completedLessons', 'masteredWords',
+                         'favoriteWords', 'quizzesCompleted', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /customWords/{wordId} {
+        allow get: if isOwner(userId) && isValidId(wordId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(wordId) &&
+                         incoming().keys().hasAll(['userId', 'french', 'arabic', 'mastered', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'french', 'arabic', 'phonetic', 'note', 'mastered', 'createdAt', 'updatedAt']) &&
+                         isValidCustomWord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(wordId) &&
+                         isValidCustomWord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'french', 'arabic', 'phonetic', 'note', 'mastered', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(wordId);
+      }
+    }
+  }
+}
